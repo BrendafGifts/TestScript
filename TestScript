@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sandra’s Workshop</title>
+  <style>
+    :root {
+      --bg: #f5efe6;
+      --surface: #fffdf9;
+      --surface-soft: #faf5ec;
+      --text: #1a241e;
+      --muted: #617066;
+      --border: #e5ddd0;
+      --border-strong: #d3c7b4;
+
+      --crimson: #b91c1c;
+      --crimson-dark: #991b1b;
+      --crimson-soft: #fef2f2;
+
+      --pine: #15803d;
+      --pine-soft: #dcfce7;
+
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+
+      --sky: #0369a1;
+      --sky-soft: #e0f2fe;
+
+      --plum: #6d28d9;
+      --plum-soft: #ede9fe;
+
+      --slate: #475569;
+      --slate-soft: #f1f5f9;
+
+      --shadow: 0 14px 32px -16px rgba(26, 36, 30, 0.18);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 6% 3%, rgba(185, 28, 28, 0.10), transparent 36%),
+        radial-gradient(circle at 94% 6%, rgba(21, 128, 61, 0.11), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(217, 119, 6, 0.08), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 26px 18px 72px;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .icon-lg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Holiday Ribbon Accent Bar */
+    .garland {
+      height: 7px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--crimson) 0 18px,
+        #f59e0b 18px 24px,
+        var(--pine) 24px 42px,
+        #f59e0b 42px 48px
+      );
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px -4px rgba(26, 36, 30, 0.25);
+    }
+
+    /* Header */
+    .topbar {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #fffefb 0%, #fdf6ea 52%, #f3fbf6 100%);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .topbar::after {
+      content: "✦";
+      position: absolute;
+      right: 20px;
+      top: 12px;
+      font-size: 1.15rem;
+      color: rgba(180, 83, 9, 0.25);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, var(--crimson), #dc2626);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 22px -8px rgba(185, 28, 28, 0.52);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pine);
+      background: var(--pine-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* KPI Bento Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 6px 16px -12px rgba(26, 36, 30, 0.16);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-pill-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .kpi-val {
+      font-size: 1.58rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Main Two-Column Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    /* Form Controls */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: var(--surface-soft);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+    }
+
+    .seq-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    /* Segmented Channel Picker */
+    .channel-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .channel-option {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .channel-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .channel-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-soft);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .channel-option input:checked + .channel-box.online {
+      background: var(--sky-soft);
+      border-color: #7dd3fc;
+      color: var(--sky);
+      box-shadow: 0 2px 8px -4px rgba(3, 105, 161, 0.35);
+    }
+
+    .channel-option input:checked + .channel-box.store {
+      background: var(--pine-soft);
+      border-color: #86efac;
+      color: var(--pine);
+      box-shadow: 0 2px 8px -4px rgba(21, 128, 61, 0.35);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--crimson), #dc2626);
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 20px -8px rgba(185, 28, 28, 0.55);
+      margin-top: 4px;
+    }
+
+    .btn-submit:hover {
+      background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover {
+      background: #f5efe4;
+      border-color: var(--border-strong);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter-bar #search-input { grid-column: 1 / -1; }
+    .filter-bar > * { min-width: 0; }
+
+    /* Gift Cards */
+    .gift-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gift-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 6px 18px -12px rgba(26, 36, 30, 0.18);
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .gift-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .gift-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .gift-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .gift-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .source-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .source-tag.online {
+      background: var(--sky-soft);
+      color: var(--sky);
+    }
+
+    .source-tag.store {
+      background: var(--pine-soft);
+      color: var(--pine);
+    }
+
+    .gift-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .gift-notes {
+      margin-top: 7px;
+      font-size: 0.84rem;
+      color: #3a473e;
+      background: var(--surface-soft);
+      border-left: 3px solid var(--crimson);
+      padding: 6px 10px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    /* Sequential Pipeline + Status Dropdown */
+    .status-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .progress-track {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      flex: 1 1 240px;
+    }
+
+    .step-connector {
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: #94a3b8;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .step-pill.done {
+      background: #f0fdf4;
+      color: var(--pine);
+      border-color: #bbf7d0;
+    }
+
+    .step-pill.current {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .step-pill.current.stage-purchased {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: #fcd34d;
+    }
+
+    .step-pill.current.stage-shipped {
+      background: var(--sky-soft);
+      color: var(--sky);
+      border-color: #7dd3fc;
+    }
+
+    .step-pill.current.stage-delivered {
+      background: var(--pine-soft);
+      color: var(--pine);
+      border-color: #86efac;
+    }
+
+    .step-pill.current.stage-wrapped {
+      background: var(--plum-soft);
+      color: var(--plum);
+      border-color: #c4b5fd;
+    }
+
+    .status-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-width: 198px;
+    }
+
+    .status-select-icon {
+      position: absolute;
+      left: 11px;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .status-chevron {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .status-dropdown {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      padding: 8px 32px 8px 34px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .status-dropdown.status-not-purchased {
+      background: var(--slate-soft);
+      color: var(--slate);
+      border-color: #cbd5e1;
+    }
+
+    .status-dropdown.status-purchased {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: #fcd34d;
+    }
+
+    .status-dropdown.status-shipped {
+      background: var(--sky-soft);
+      color: var(--sky);
+      border-color: #7dd3fc;
+    }
+
+    .status-dropdown.status-delivered {
+      background: var(--pine-soft);
+      color: var(--pine);
+      border-color: #86efac;
+    }
+
+    .status-dropdown.status-wrapped {
+      background: var(--plum-soft);
+      color: var(--plum);
+      border-color: #c4b5fd;
+    }
+
+    .status-dropdown:hover {
+      filter: brightness(0.97);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .status-select-wrap {
+        width: 100%;
+      }
+    }
+  
+    /* Christmas workshop theme */
+    :root{--bg:#103d30;--surface:#fffdf5;--surface-soft:#f7f0df;--text:#173b2d;--muted:#52675b;--border:#e2d4b7;--border-strong:#c5a66b;--crimson:#a81930;--crimson-dark:#780d23;--pine:#176044;--pine-soft:#e0f1e5;--gold:#95600c;--gold-soft:#fff0c4;--plum:#a81930;--plum-soft:#fce5e8;--shadow:0 12px 30px -12px #031e18aa}
+    body{background-color:#103d30;background-image:radial-gradient(ellipse at 50% 0%,#28634b 0%,transparent 65%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130' viewBox='0 0 130 130'%3E%3Cg stroke='%23ffffff' stroke-opacity='.12' fill='none' stroke-width='1.2'%3E%3Cpath d='M20 8v24M8 20h24M12 12l16 16M28 12L12 28M95 75v20M85 85h20M88 78l14 14M102 78L88 92'/%3E%3C/g%3E%3Ccircle cx='65' cy='45' r='1.5' fill='%23f9d98a' opacity='.5'/%3E%3C/svg%3E");padding-top:28px}
+    .app{max-width:1160px;position:relative;z-index:1}
+    .garland{height:36px;background:none;box-shadow:none;display:flex;justify-content:space-around;align-items:flex-start;border-top:2px solid #789b70;margin:0 12px 4px;border-radius:50% 50% 0 0}
+    .garland i{display:block;width:12px;height:20px;border-radius:5px 5px 50% 50%;background:var(--bulb);box-shadow:0 0 14px var(--bulb);position:relative;animation:twinkle 3s ease-in-out infinite alternate;animation-delay:var(--delay)}
+    .garland i:before{content:'';position:absolute;top:-4px;left:2px;width:8px;height:6px;background:#284b35;border-radius:2px}
+    @keyframes twinkle{from{opacity:.65}to{opacity:1;box-shadow:0 0 20px var(--bulb)}}
+    .topbar{background:linear-gradient(115deg,#891027,#b82338 56%,#781025);border:2px solid #e8c579;color:#fff8e7;padding:28px 25px;box-shadow:0 12px 30px #061f1966;isolation:isolate}
+    .topbar:after{content:'❄';position:absolute;right:-18px;top:-18px;font-size:68px;line-height:1;color:#79c9ff;opacity:.82;pointer-events:none;text-shadow:0 0 14px rgba(121,201,255,.22)}
+    .heading-snowflake{display:none}
+    .brand-mark{background:#fff4d4;color:#a81930;border:2px solid #e8c579;width:65px;height:65px;border-radius:50%;font-size:34px;box-shadow:0 4px 0 #630a20}
+    .brand-kicker{background:#ffffff20;color:#ffe4a0;letter-spacing:.16em}
+    .brand h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.65rem,3.2vw,2.6rem);font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:4px 0}
+    .brand p{color:#ffe5d6}.topbar .btn-ghost{background:#fff5dc;color:#86132a;border-color:#e8c579}.topbar .btn-ghost:hover{background:#fff}
+    .holiday-progress{background:#fff8e8;border:1px solid #d9b66b;border-radius:15px;padding:14px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
+    .holiday-progress-head{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:.88rem;font-weight:800;margin-bottom:8px}.holiday-meter{height:12px;border-radius:30px;background:#e8dec7;overflow:hidden}.holiday-meter span{display:block;width:0;height:100%;background:repeating-linear-gradient(135deg,#a81930 0 12px,#fff8e8 12px 20px,#176044 20px 32px,#fff8e8 32px 40px);border-radius:30px;transition:width .4s ease}
+    .kpi-card{border:1px solid #e6c57f;border-top:5px solid #a81930;position:relative;overflow:hidden;background:linear-gradient(145deg,#fffdf5,#fff3d9)}.kpi-card:nth-child(even){border-top-color:#176044}.kpi-card:nth-child(5){border-top-color:#c5973b}.kpi-card:after{content:'✦';position:absolute;right:7px;bottom:-18px;font-size:72px;color:#bc923215;pointer-events:none}.kpi-pill-icon{font-size:19px}.kpi-val{color:#173b2d}
+    .panel{border:2px solid #d9b66b;background:var(--surface);position:relative}.panel-title{font-family:Georgia,serif;font-size:1.35rem;color:#8b1429;border-bottom:2px dotted #d9b66b}.panel-title:before{content:'🎄';font-size:22px}.panel-title>.icon{display:none}
+    .btn-submit{background:linear-gradient(135deg,#a81930,#781025);border:1px solid #e6c57f;box-shadow:0 5px 0 #630a20;margin-bottom:4px}.btn-submit:hover{background:#bd233a}.filter-bar{background:#e8d4aa;padding:8px;border-radius:14px;box-shadow:var(--shadow)}
+    .gift-card{border:1px solid #d9b66b;border-left:6px solid #a81930;background:linear-gradient(120deg,#fffdf5,#fff9ea)}.gift-card:nth-child(even){border-left-color:#176044}.gift-card.is-wrapped{border-left-color:#b98d36;background:linear-gradient(120deg,#fffdf5,#e8f4e5)}.gift-name:before{content:'🎁';margin-right:7px}.gift-card.is-wrapped .gift-name:before{content:'🎀'}.gift-meta:before{content:'To: ';color:#95600c}.status-footer{border-top-color:#d9b66b}.empty{background:#fff8e8;border:2px dashed #d9b66b}.empty:before{content:'🎄 🎁 🎄';display:block;font-size:36px;margin-bottom:12px}.holiday-footer{text-align:center;color:#f8e5b5;margin:28px 0 0;font-family:Georgia,serif;letter-spacing:.07em;font-size:1rem}
+    .snow-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}.snow-layer span{position:absolute;top:-30px;color:#fff;opacity:.6;animation:snowfall var(--speed) linear infinite;animation-delay:var(--delay);left:var(--left);font-size:var(--size)}@keyframes snowfall{to{transform:translate(55px,110vh) rotate(180deg)}}
+    .snow-toggle{position:fixed;bottom:16px;right:16px;z-index:3;background:#fff4d4;color:#173b2d;padding:8px 12px;border:1px solid #d9b66b;border-radius:20px;font-weight:700;box-shadow:var(--shadow)}body.snow-off .snow-layer{display:none}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.snow-layer{display:none}}
+    @media(max-width:560px){.topbar{padding:18px 14px}.brand-mark{width:48px;height:48px;font-size:25px;flex-shrink:0}.brand{gap:9px}.garland i:nth-child(even){display:none}.holiday-progress-head{font-size:.77rem}.filter-bar{padding:7px}.snow-toggle{bottom:8px;right:8px}}
+
+
+    .recipient-chart{background:#fff8e8;border:1px solid #d9b66b;border-radius:18px;padding:20px;margin-bottom:22px;box-shadow:var(--shadow)}
+    .recipient-chart h2{font-family:Georgia,serif;color:#8b1429;font-size:1.35rem;margin-bottom:4px}
+    .chart-description{color:var(--muted);font-size:.82rem;margin-bottom:15px}
+    .chart-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.76rem;font-weight:700;margin-bottom:16px}
+    .chart-legend span{display:inline-flex;align-items:center;gap:5px}.chart-legend i{width:11px;height:11px;border-radius:3px;background:var(--stage-color)}
+    .recipient-row{display:grid;grid-template-columns:85px minmax(0,1fr) 38px;align-items:center;gap:10px;margin:12px 0;font-size:.9rem;font-weight:800}
+    .recipient-track{display:flex;height:32px;background:#eee3ce;border-radius:7px;overflow:hidden}.recipient-segment{display:flex;align-items:center;justify-content:center;color:white;background:var(--stage-color);font-size:.78rem;min-width:0;overflow:hidden;white-space:nowrap;transition:width .25s ease}.recipient-total{text-align:right;font-variant-numeric:tabular-nums}.recipient-axis{display:flex;justify-content:space-between;margin:4px 48px 0 95px;font-size:.73rem;color:var(--muted)}
+    .chart-not-purchased{--stage-color:#64748b}.chart-purchased{--stage-color:#c52338}.chart-shipped{--stage-color:#f5c542}.chart-delivered{--stage-color:#24734d}.chart-wrapped{--stage-color:#df649b}
+    @media(max-width:560px){.recipient-chart{padding:14px}.recipient-row{grid-template-columns:65px minmax(0,1fr) 26px;gap:6px}.recipient-axis{margin-left:71px;margin-right:32px}}
+  
+    /* Consistent current-stage palette */
+    .gift-meta:before{content:'Gift: '}.shipping-destination{font-size:.84rem;color:var(--muted);margin-top:5px}
+    .recipient-segment.chart-shipped,.recipient-segment.chart-wrapped{color:#382619}
+    .step-pill.current.stage-purchased,.status-dropdown.status-purchased{color:#a81930;background:#fce5e8;border-color:#c52338}
+    .kpi-card:nth-child(1){border-top-color:#c52338}.kpi-card:nth-child(1) .kpi-pill-icon{color:#a81930!important;background:#fce5e8!important}
+    .gift-card.gift-stage-purchased{border-left-color:#c52338}
+    .step-pill.current.stage-shipped,.status-dropdown.status-shipped{color:#795500;background:#fff3bc;border-color:#f5c542}
+    .kpi-card:nth-child(2){border-top-color:#f5c542}.kpi-card:nth-child(2) .kpi-pill-icon{color:#795500!important;background:#fff3bc!important}
+    .gift-card.gift-stage-shipped{border-left-color:#f5c542}
+    .step-pill.current.stage-delivered,.status-dropdown.status-delivered{color:#176044;background:#e0f1e5;border-color:#24734d}
+    .kpi-card:nth-child(3){border-top-color:#24734d}.kpi-card:nth-child(3) .kpi-pill-icon{color:#176044!important;background:#e0f1e5!important}
+    .gift-card.gift-stage-delivered{border-left-color:#24734d}
+    .step-pill.current.stage-wrapped,.status-dropdown.status-wrapped{color:#a52662;background:#fce1ef;border-color:#df649b}
+    .kpi-card:nth-child(4){border-top-color:#df649b}.kpi-card:nth-child(4) .kpi-pill-icon{color:#a52662!important;background:#fce1ef!important}
+    .gift-card.gift-stage-wrapped{border-left-color:#df649b}
+    .gift-card.gift-stage-not-purchased{border-left-color:#64748b}.gift-card.is-wrapped{background:var(--surface)}
+  
+    .christmas-heart { display:inline-block; font-size:1.65em; line-height:1; vertical-align:middle; color:#ed5265; background:repeating-linear-gradient(135deg,#e84152 0 7px,#fff3df 7px 10px,#24965b 10px 17px,#fff3df 17px 20px); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 1px 2px #d8ac55); }
+    [hidden]{display:none!important}
+    .workshop-tabs{display:flex;gap:10px;margin:0 0 18px;flex-wrap:nowrap;align-items:stretch}
+    .workshop-tabs button{padding:11px 22px;border:1px solid #d9b66b;border-radius:12px;background:#fff8e8;color:#173b2d;font-weight:800;font-size:.95rem}
+    .workshop-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-width:0}
+    #love-tab{padding-inline:16px}
+    #love-tab .christmas-heart{font-size:1.8em}
+    @media(max-width:560px){.workshop-tabs{gap:5px}.workshop-tabs button{padding:9px 7px;font-size:clamp(.65rem,2.8vw,.85rem)}#love-tab{padding-inline:8px}}
+    #love-view{text-align:center;padding:48px 16px;background:radial-gradient(ellipse at center,#fffdf5,#f8e7ce);border:2px solid #d9b66b;border-radius:20px;box-shadow:var(--shadow)}
+    #love-view .love-heart{font-size:90px;line-height:1.2;animation:love-beat 1.6s ease-in-out infinite}
+    #love-view h2{font:700 clamp(2rem,6vw,3.5rem) Georgia,serif;color:#a81930;margin:12px 0}
+    #love-view .love-stars{color:#95600c;letter-spacing:.5em;font-size:1.2rem}
+    @keyframes love-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+    .workshop-tabs button[aria-pressed="true"]{background:#a81930;color:white;box-shadow:0 3px 12px #0003}
+    .workshop-notes{background:#fff8e8}.workshop-notes textarea{display:block;width:100%;min-height:clamp(520px,70vh,900px);resize:vertical;margin:10px 0;padding:16px;border:1px solid #d9b66b;border-radius:12px;background:#fffdf5;color:#173b2d;font:inherit;line-height:1.7}.workshop-notes p{font-size:.82rem;color:#52675b}
+  
+    /* Larger KPI icons anchored to the bottom-right corner */
+    .kpi-card { min-height: 132px; padding: 16px 82px 16px 16px; }
+    .kpi-top { display: block; }
+    .kpi-pill-icon { position: absolute; right: 12px; bottom: 12px; width: 60px; height: 60px; border-radius: 16px; font-size: 38px; line-height: 1; z-index: 1; }
+    .kpi-pill-icon .icon { width: 38px; height: 38px; }
+    .kpi-card::after { display: none; }
+    @media (max-width: 560px) {
+      .kpi-card { min-height: 126px; padding: 12px 58px 12px 12px; }
+      .kpi-pill-icon { width: 44px; height: 44px; right: 8px; bottom: 8px; font-size: 29px; border-radius: 12px; }
+      .kpi-pill-icon .icon { width: 29px; height: 29px; }
+    }
+    .wrap-number {display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:800;color:#98285f;background:#fce1ef;border:1px solid #e9a4c8;border-radius:10px;padding:5px 9px;flex-wrap:wrap;}
+    .wrap-number select {width:auto;min-width:65px;padding:5px 8px;background:#fffdf9;color:#98285f;border-color:#e9a4c8;font-weight:700;}
+  .status-dropdown.status-purchased{color:#ffffff;background:#c52338;border-color:#a81930}
+      .gift-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
+    .edit-btn{color:var(--pine);padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-soft);font-weight:700;font-size:.76rem;display:inline-flex;align-items:center;gap:4px}
+    .edit-btn:hover{background:var(--pine-soft)}
+    .edit-btn:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+    .wrap-number-row{display:flex;justify-content:flex-end;margin-top:8px}
+    .wrap-number{font-size:.70rem;padding:2px 5px;gap:4px;border-radius:7px}
+    .wrap-number select{font-size:.72rem;min-width:42px;padding:2px 4px;border-radius:5px}
+    #cancel-edit{justify-content:center;width:100%}
+    
+/* Updated stage colors */
+.chart-not-purchased{--stage-color:#c52338}.chart-purchased{--stage-color:#f5c542}.chart-delivered{--stage-color:#24734d}.chart-wrapped{--stage-color:#8050b8}
+.recipient-segment.chart-purchased{color:#382619}.recipient-segment.chart-wrapped,.recipient-segment.chart-not-purchased{color:white}
+.step-pill.current.stage-not-purchased,.status-dropdown.status-not-purchased{background:#c52338;color:white;border-color:#a81930}
+.step-pill.current.stage-purchased,.status-dropdown.status-purchased{background:#fff0a8;color:#765000;border-color:#e2b228}
+.step-pill.current.stage-delivered,.status-dropdown.status-delivered{background:#e0f1e5;color:#176044;border-color:#24734d}
+.step-pill.current.stage-wrapped,.status-dropdown.status-wrapped{background:#ede0fb;color:#63339c;border-color:#8050b8}
+.gift-card.gift-stage-not-purchased{border-left-color:#c52338}.gift-card.gift-stage-purchased{border-left-color:#f5c542}.gift-card.gift-stage-delivered{border-left-color:#24734d}.gift-card.gift-stage-wrapped{border-left-color:#8050b8}
+.kpi-card:nth-child(1){border-top-color:#c52338}.kpi-card:nth-child(2){border-top-color:#f5c542}.kpi-card:nth-child(3){border-top-color:#24734d}.kpi-card:nth-child(4){border-top-color:#8050b8}.kpi-card:nth-child(4) .kpi-pill-icon{background:#ede0fb!important;color:#63339c!important}
+.wrap-number,.wrap-number select{color:#63339c;border-color:#bba0de;background:#ede0fb}
+.gift-notes{font-size:.72rem;font-style:italic;margin:5px 0 0 16px;padding:3px 7px;background:transparent;border-left:2px solid var(--border);color:var(--muted)}
+
+
+
+.kpi-card[data-stage]{cursor:pointer;touch-action:manipulation}
+.kpi-card[data-stage][aria-pressed="true"]{outline:3px solid #e8c579;outline-offset:3px;box-shadow:0 0 0 2px #176044,0 8px 24px #061f1966}
+.kpi-card[data-stage]:focus-visible{outline:3px solid #79c9ff;outline-offset:4px}
+
+    /* Compact, screenshot-friendly gift export */
+    #pdf-view{background:#fff;color:#222;border:1px solid #ddd;border-radius:12px;padding:12px 16px;max-width:800px;margin:0 auto;}
+    .pdf-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+    .pdf-tools h2{font-size:1.05rem;margin:0;}
+    .pdf-count{font-size:13px;font-weight:700;margin:0 0 8px;color:#222;}
+    #pdf-print{background:#176044;color:#fff;border:0;border-radius:7px;padding:8px 12px;font-weight:700;}
+    .pdf-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;line-height:1.2;color:#222;}
+    .pdf-table th,.pdf-table td{text-align:left;padding:3px 7px;border:1px solid #d4d4d4;overflow-wrap:anywhere;vertical-align:top;}
+    .pdf-table thead th{background:#e8eee9;font-weight:800;}
+    .pdf-table th:first-child{width:30%;}
+    .pdf-table tr.group-start td{border-top:2px solid #888;}
+    .pdf-table td:first-child{font-weight:700;}
+    @media(max-width:560px){#pdf-view{padding:8px}.pdf-table{font-size:11px}.pdf-table th,.pdf-table td{padding:2px 5px}}
+    @media print{
+      @page{margin:10mm;}
+      body.pdf-mode{background:#fff!important;padding:0!important;min-height:0;}
+      body.pdf-mode .snow-layer,body.pdf-mode #snow-toggle,body.pdf-mode .app > :not(#pdf-view){display:none!important;}
+      body.pdf-mode .app{max-width:none;margin:0;}
+      body.pdf-mode #pdf-view{display:block!important;border:0;border-radius:0;box-shadow:none;max-width:none;padding:0;margin:0;}
+      body.pdf-mode #pdf-print{display:none;}
+      body.pdf-mode .pdf-tools{display:block;}
+      body.pdf-mode .pdf-table{font-size:10pt;line-height:1.15;}
+      body.pdf-mode .pdf-table th,body.pdf-mode .pdf-table td{padding:2px 5px;}
+      body.pdf-mode .pdf-table thead{display:table-header-group;}
+      body.pdf-mode .pdf-table tr{break-inside:avoid;}
+    }
+
+  
+    .step-pill.current.stage-ideas,.status-dropdown.status-ideas{background:#f1f5f9;color:#475569;border-color:#94a3b8}
+    .gift-card.gift-stage-ideas{border-left-color:#64748b}
+
+/* Purchased and not-purchased stage palette */
+.chart-not-purchased{--stage-color:#f5c542}.chart-purchased{--stage-color:#c52338}
+.recipient-segment.chart-not-purchased{color:#382619}.recipient-segment.chart-purchased{color:#fff}
+.step-pill.current.stage-not-purchased,.status-dropdown.status-not-purchased{background:#fff0a8;color:#765000;border-color:#e2b228}
+.step-pill.current.stage-purchased,.status-dropdown.status-purchased{background:#c52338;color:#fff;border-color:#a81930}
+.gift-card.gift-stage-not-purchased{border-left-color:#f5c542}.gift-card.gift-stage-purchased{border-left-color:#c52338}
+.kpi-card:nth-child(1){border-top-color:#f5c542}.kpi-card:nth-child(2){border-top-color:#c52338}
+.kpi-card:nth-child(1) .kpi-pill-icon{color:#795500!important;background:#fff3bc!important}
+.kpi-card:nth-child(2) .kpi-pill-icon{color:#a81930!important;background:#fce5e8!important}
+    .filter-bar { scroll-margin-top: 16px; }
+    .notes-columns{display:grid;grid-template-columns:1fr;gap:18px}
+    .notes-subtitle{font-family:Georgia,serif;font-size:clamp(.95rem,5cqi,1.45rem);color:#8b1429;font-weight:700;margin:0 0 10px}
+    .notes-subtitle label{font:inherit;color:inherit}
+    .notes-columns>div{min-width:0}
+    #notes-view{container-type:inline-size}
+    #notes-view .notes-main-title::before{content:none}
+    #notes-view .notes-main-title{display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap;gap:.25em;font-family:Georgia,serif;font-size:clamp(1.05rem,7.1cqi,2rem);color:#8b1429}
+    #notes-view .notes-main-title>span{white-space:nowrap;flex-shrink:0}
+    #notes-view .notes-columns{display:block;width:100%}
+    #notes-view .notes-columns>div+div{margin-top:18px}
+    #notes-view #workshop-notes,#notes-view #workshop-tasks{display:block;width:100%;min-height:clamp(520px,70vh,900px);height:clamp(520px,70vh,900px);resize:vertical;margin:10px 0;padding:16px;box-sizing:border-box}
+    
+    .step-pill.current.stage-santas-helper,.status-dropdown.status-santas-helper{background:#dcefe9;color:#145b48;border-color:#84b8a7}
+    .gift-card.gift-stage-santas-helper{border-left-color:#25836c}
+    .pdf-helper-heading{font-size:15px;margin:18px 0 6px;color:#222;break-after:avoid}
+    .pdf-helper-table th:first-child{width:30%}
+    #kpi-filter-message{color:#fff8e8;font-size:.85rem;font-weight:700;margin:0 0 9px}
+
+  </style>
+</head>
+<body>
+  <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
+  <button type="button" class="snow-toggle" id="snow-toggle" aria-pressed="true">❄ Snow: On</button>
+  <!-- Shared Crisp SVG Icon Definitions -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="8" width="18" height="4" rx="1"/>
+      <path d="M12 8v13"/>
+      <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+    </symbol>
+    <symbol id="i-snowflake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="2" x2="22" y1="12" y2="12"/>
+      <line x1="12" x2="12" y1="2" y2="22"/>
+      <path d="m20 16-4-4 4-4"/>
+      <path d="m4 8 4 4-4 4"/>
+      <path d="m16 4-4 4-4-4"/>
+      <path d="m8 20 4-4 4 4"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
+    </symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+      <path d="M3 6h18"/>
+      <path d="M16 10a4 4 0 0 1-8 0"/>
+    </symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+      <path d="M15 18H9"/>
+      <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+      <circle cx="17" cy="18" r="2"/>
+      <circle cx="7" cy="18" r="2"/>
+    </symbol>
+    <symbol id="i-box-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+      <path d="M2 12h20"/>
+    </symbol>
+    <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+      <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+      <path d="M2 7h20"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/>
+      <path d="M12 5v14"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/>
+      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" x2="12" y1="15" y2="3"/>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" x2="12" y1="3" y2="15"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <div class="garland" aria-hidden="true"><i style="--bulb:#ff5260;--delay:0.0s"></i><i style="--bulb:#ffd36a;--delay:-0.4s"></i><i style="--bulb:#60e5a1;--delay:-0.8s"></i><i style="--bulb:#83d6ff;--delay:-1.2000000000000002s"></i><i style="--bulb:#ff5260;--delay:-1.6s"></i><i style="--bulb:#ffd36a;--delay:-2.0s"></i><i style="--bulb:#60e5a1;--delay:-2.4000000000000004s"></i><i style="--bulb:#83d6ff;--delay:0.0s"></i><i style="--bulb:#ff5260;--delay:-0.4s"></i><i style="--bulb:#ffd36a;--delay:-0.8s"></i><i style="--bulb:#60e5a1;--delay:-1.2000000000000002s"></i><i style="--bulb:#83d6ff;--delay:-1.6s"></i><i style="--bulb:#ff5260;--delay:-2.0s"></i><i style="--bulb:#ffd36a;--delay:-2.4000000000000004s"></i><i style="--bulb:#60e5a1;--delay:0.0s"></i><i style="--bulb:#83d6ff;--delay:-0.4s"></i><i style="--bulb:#ff5260;--delay:-0.8s"></i><i style="--bulb:#ffd36a;--delay:-1.2000000000000002s"></i><i style="--bulb:#60e5a1;--delay:-1.6s"></i><i style="--bulb:#83d6ff;--delay:-2.0s"></i><i style="--bulb:#ff5260;--delay:-2.4000000000000004s"></i><i style="--bulb:#ffd36a;--delay:0.0s"></i><i style="--bulb:#60e5a1;--delay:-0.4s"></i><i style="--bulb:#83d6ff;--delay:-0.8s"></i></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <span aria-hidden="true">🎄</span>
+        </div>
+        <div>
+          <div class="brand-kicker">
+            <svg class="icon" style="width:12px;height:12px"><use href="#i-snowflake"/></svg>
+            <span>Sandra’s Workshop</span>
+          </div>
+          <h1>Christmas Gift Tracker</h1>
+          <p>Help keep my bestie organized 🎁</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost" id="export-btn">
+          <svg class="icon"><use href="#i-download"/></svg>
+          Export JSON
+        </button>
+        <button type="button" class="btn-ghost" id="import-btn">
+          <svg class="icon"><use href="#i-upload"/></svg>
+          Import JSON
+        </button>
+        <input type="file" id="import-file" accept=".json" hidden />
+      </div>
+    </header>
+
+    <nav class="workshop-tabs" aria-label="Workshop views">
+      <button type="button" id="gifts-tab" aria-pressed="true">🎁 Gift Tracker</button>
+      <button type="button" id="notes-tab" aria-pressed="false">📝 Notes</button>
+      
+      <button type="button" id="love-tab" aria-pressed="false" aria-label="Merry Duckmas" title="Merry Duckmas"><span class="christmas-heart" aria-hidden="true">❤</span></button>
+    </nav>
+    <section id="tracker-view">
+    <section class="holiday-progress" aria-label="Christmas gift wrapping progress"><div class="holiday-progress-head"><span>🎁 Ready for Christmas</span><span id="holiday-progress-label">0 of 0 wrapped · 0%</span></div><div class="holiday-meter" role="progressbar" aria-label="Gifts wrapped" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="holiday-progress-fill"></span></div></section>
+    <section class="kpi-grid" aria-label="Dashboard summary">
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="not-purchased" title="Filter gifts by this stage; click again to show all stages">
+        <div class="kpi-top">
+          <span>Not Purchased Yet</span>
+          <span class="kpi-pill-icon" style="background:var(--gold-soft);color:var(--gold)">
+            <span aria-hidden="true">📝</span>
+          </span>
+        </div>
+        <div class="kpi-val" id="kpi-not-purchased">0</div>
+
+      </div>
+
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="all-purchased" title="Show purchased, delivered and wrapped gifts; click again to clear">
+        <div class="kpi-top">
+          <span>Purchased</span>
+          <span class="kpi-pill-icon" style="background:var(--sky-soft);color:var(--sky)">
+            <span aria-hidden="true">🛍️</span>
+          </span>
+        </div>
+        <div class="kpi-val" id="kpi-purchased">0</div>
+
+      </div>
+
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="delivered" title="Filter gifts by this stage; click again to show all stages">
+        <div class="kpi-top">
+          <span>Delivered</span>
+          <span class="kpi-pill-icon" style="background:var(--pine-soft);color:var(--pine)">
+            <span aria-hidden="true">📦</span>
+          </span>
+        </div>
+        <div class="kpi-val" id="kpi-delivered">0</div>
+
+      </div>
+
+      <div class="kpi-card" role="button" tabindex="0" aria-pressed="false" aria-controls="gift-feed" data-stage="wrapped" title="Filter gifts by this stage; click again to show all stages">
+        <div class="kpi-top">
+          <span>Wrapped</span>
+          <span class="kpi-pill-icon" style="background:var(--plum-soft);color:var(--plum)">
+            <span aria-hidden="true">🎀</span>
+          </span>
+        </div>
+        <div class="kpi-val" id="kpi-wrapped">0</div>
+
+      </div>
+
+    </section>
+
+    <section class="recipient-chart" aria-labelledby="recipient-title">
+      <h2 id="recipient-title">🎁 Christmas Gifts by Person</h2>
+
+      <div class="chart-legend" id="recipient-legend"></div>
+      <div id="recipient-bars"></div>
+    </section>
+    <main class="workspace">
+      <aside class="panel">
+        <div class="panel-title">
+          <svg class="icon" style="color:var(--crimson)"><use href="#i-plus"/></svg>
+          <span id="entry-title">Add to Santa’s List</span>
+        </div>
+
+        <form id="gift-form" class="form-stack">
+          <div class="field" id="person-field">
+            <label for="gift-giver">Person *</label>
+            <select id="gift-giver" required><option value="" disabled selected>Select a person</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Matthew">Matthew</option><option value="Mom">Mom</option><option value="Other">Other</option></select>
+          </div>
+
+          <div class="field" id="other-field" hidden>
+            <label for="gift-other">Recipient Name *</label>
+            <input type="text" id="gift-other" placeholder="Enter recipient name" />
+          </div>
+          <div class="field" id="from-field" hidden>
+            <label for="gift-from">Who is it from?</label>
+            <select id="gift-from">
+              <option value="">Select sender</option>
+              <option value="Mom">Mom</option>
+              
+            </select>
+          </div>
+          <div class="field" id="helper-to-field" hidden style="display:none!important">
+            <label for="helper-to">Who is it for? *</label>
+            <select id="helper-to"><option value="">Select recipient</option><option value="Mom">Mom</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
+          </div>
+          <div class="field" id="helper-from-field" hidden style="display:none!important">
+            <label for="helper-from">Who is it from? *</label>
+            <select id="helper-from"><option value="">Select sender</option><option value="Mom">Mom</option><option value="Matthew">Matthew</option><option value="Meg">Meg</option><option value="Dar">Dar</option><option value="Other">Other</option></select>
+          </div>
+          <div class="field">
+            <label for="gift-name">Gift Name *</label>
+            <input type="text" id="gift-name" placeholder="e.g., Cozy Plaid Throw Blanket" required />
+          </div>
+
+          <div class="field">
+            <label>Store Type</label>
+            <div class="channel-picker">
+              <label class="channel-option">
+                <input type="radio" name="source" value="online" checked />
+                <span class="channel-box online">
+                  <svg class="icon"><use href="#i-globe"/></svg>
+                  Online
+                </span>
+              </label>
+              <label class="channel-option">
+                <input type="radio" name="source" value="store" />
+                <span class="channel-box store">
+                  <svg class="icon"><use href="#i-store"/></svg>
+                  In Store
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field" id="store-field">
+            <label for="gift-store">Store / Website Name</label>
+            <input type="text" id="gift-store" placeholder="e.g., Amazon or Coach" />
+          </div>
+          <div class="field">
+            <label for="gift-status">Stage</label>
+            <select id="gift-status">
+              <option value="ideas">Ideas</option>
+              <option value="not-purchased">Not Purchased Yet</option>
+              <option value="purchased" selected>Purchased</option>
+
+              <option value="delivered">Delivered</option>
+              <option value="wrapped">Wrapped</option>
+            </select>
+          </div>
+
+          
+
+          <div class="field">
+            <label for="gift-notes">Notes</label>
+            <input type="text" id="gift-notes" placeholder="Optional details..." />
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            <span id="entry-submit-label">Add Gift to the List</span>
+          </button>
+          <button type="button" class="btn-ghost" id="cancel-edit" hidden>Cancel Edit</button>
+        </form>
+      </aside>
+
+      <section>
+        <div class="filter-bar">
+          <select id="filter-person" aria-label="Filter by person">
+            <option value="all">All People</option>
+          </select>
+          <select id="filter-stage" aria-label="Filter by status">
+            <option value="all" selected>All Stages</option>
+            <option value="ideas">Ideas</option>
+              <option value="not-purchased">Not Purchased Yet</option>
+            <option value="purchased">Purchased</option>
+
+            <option value="delivered">Delivered</option>
+            <option value="wrapped">Wrapped</option>
+          </select>
+          
+          <select id="filter-source" aria-label="Filter by source">
+            <option value="all">All Sources</option>
+            <option value="online">Online Only</option>
+            <option value="store">In Store Only</option>
+          </select>
+          <input type="text" id="search-input" placeholder="Search gifts, people, stores..." />
+        </div>
+
+        <p id="kpi-filter-message" role="status" hidden>Showing all purchased, delivered and wrapped gifts.</p>
+        <div id="gift-feed" class="gift-feed"></div>
+      </section>
+    </main>
+    </section>
+    <section class="panel workshop-notes" id="notes-view" hidden>
+      <h2 class="panel-title notes-main-title"><span aria-hidden="true">🎄 📝</span><span>Christmas Notes</span></h2>
+      <div class="notes-columns">
+        <div><h3 class="notes-subtitle"><label for="workshop-tasks">Task</label></h3>
+          <textarea id="workshop-tasks" placeholder="Write tasks here..."></textarea></div>
+        <div><h3 class="notes-subtitle"><label for="workshop-notes">Notes</label></h3>
+          <textarea id="workshop-notes" placeholder="Write notes here..."></textarea></div>
+      </div>
+      <p id="notes-saved" role="status" aria-live="polite"></p>
+    </section>
+    <section id="pdf-view" hidden aria-label="Condensed gift list">
+      <div class="pdf-tools"><h2>Christmas Gift List</h2><button type="button" id="pdf-print">Print / Save as PDF</button></div>
+      <p class="pdf-count" id="pdf-count" aria-live="polite">Total Gifts: 0</p>
+      <table class="pdf-table"><thead><tr><th scope="col">Person</th><th scope="col">Gift Name</th></tr></thead><tbody id="pdf-gift-rows"></tbody></table>
+      <h3 class="pdf-helper-heading">Santa’s Helper Gifts</h3>
+      <table class="pdf-table pdf-helper-table"><thead><tr><th scope="col">Gift Name</th><th scope="col">From</th><th scope="col">For</th></tr></thead><tbody id="pdf-helper-rows"></tbody></table>
+    </section>
+    <section id="love-view" hidden aria-label="Christmas surprise">
+      <div class="love-stars" aria-hidden="true">✦ ❄ ✦</div>
+      <div class="love-heart" aria-hidden="true"><svg viewBox="0 0 320 300" width="320" style="max-width:94%"><circle cx="74" cy="52" r="18" fill="#fff6d8" opacity=".9"/><circle cx="271" cy="60" r="14" fill="#fff6d8" opacity=".9"/><circle cx="249" cy="33" r="8" fill="#fff6d8" opacity=".9"/><ellipse cx="145" cy="164" rx="95" ry="54" fill="#ffd34e" stroke="#d99417" stroke-width="4"/><circle cx="202" cy="107" r="58" fill="#ffdb55" stroke="#d99417" stroke-width="4"/><ellipse cx="263" cy="131" rx="39" ry="18" fill="#ff8c26"/><circle cx="219" cy="98" r="6" fill="#252525"/><ellipse cx="118" cy="165" rx="42" ry="22" fill="#f5b82e"/><path d="M149 77 Q166 11 225 24 Q259 29 266 63 L244 58 Q209 38 177 80Z" fill="#c92238"/><rect x="146" y="64" width="106" height="20" rx="10" fill="#fffaf3"/><circle cx="265" cy="64" r="13" fill="#fffaf3"/><path d="M160 142 Q197 160 230 139 L226 162 Q191 181 157 163Z" fill="#19834b"/><path d="M182 166 L177 216 L196 220 L202 172" fill="#19834b"/><path d="M100 214 Q160 255 224 214" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".45"/><g transform="translate(57 204)"><rect x="0" y="0" width="206" height="56" rx="18" fill="#fffdf7" stroke="#d9b66b" stroke-width="3"/><text x="103" y="35" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#a81930">Merry Duckmas</text></g></svg></div>
+      <h2>Merry Duckmas!</h2>
+      <div class="love-stars" aria-hidden="true">✦ 🎄 ✦</div>
+    </section>
+    <footer class="holiday-footer">Merry Christmas 🎄</footer>
+  </div>
+
+  <script>
+
+    // Seasonal decorations, independent of gift storage.
+    const snowLayer = document.getElementById('snow-layer');
+    for (let i = 0; i < 32; i++) {
+      const flake = document.createElement('span');
+      flake.textContent = i % 3 ? '❄' : '•';
+      flake.style.cssText = `--left:${(i * 37.71) % 100}%;--speed:${10 + i % 12}s;--delay:${-i * .81}s;--size:${9 + i % 13}px`;
+      snowLayer.appendChild(flake);
+    }
+    const snowToggle = document.getElementById('snow-toggle');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {document.body.classList.add('snow-off'); snowToggle.hidden = true;}
+    snowToggle.addEventListener('click', () => {
+      const off = document.body.classList.toggle('snow-off');
+      snowToggle.textContent = off ? '❄ Snow: Off' : '❄ Snow: On';
+      snowToggle.setAttribute('aria-pressed', String(!off));
+    });
+
+    const STORAGE_KEY = "sandra_christmas_gift_dashboard_v1";
+
+    // Strict ordered sequence:
+    // 0: not-purchased
+    // 1: purchased
+    // 2: shipped (requires purchased)
+    // 3: delivered (requires shipped & purchased)
+    // 4: wrapped (requires delivered, shipped & purchased)
+    const STAGES = [
+      { key: "ideas", label: "Ideas", icon: "i-sparkles", order: -1 },
+      { key: "not-purchased", label: "Not Purchased Yet", icon: "i-clock", order: 0 },
+      { key: "purchased", label: "Purchased", icon: "i-bag", order: 1 },
+
+      { key: "delivered", label: "Delivered", icon: "i-box-check", order: 2 },
+      { key: "wrapped", label: "Wrapped", icon: "i-sparkles", order: 3 }
+    ];
+
+    let gifts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").map(g => ({ ...g, giver: g.giver === "M" ? "Meg" : g.giver === "D" ? "Dar" : g.giver, status: normalizeStatus(g.status), destination: "" }));
+
+    const form = document.getElementById("gift-form");
+    const nameEl = document.getElementById("gift-name");
+    const giverEl = document.getElementById("gift-giver");
+    const statusEl = document.getElementById("gift-status");
+    const notesEl = document.getElementById("gift-notes");
+
+    const otherEl = document.getElementById("gift-other");
+    const fromEl = document.getElementById("gift-from");
+    const storeEl = document.getElementById("gift-store");
+    const helperToEl = document.getElementById("helper-to");
+    const helperFromEl = document.getElementById("helper-from");
+    function syncConditionalFields() {
+      const helper = false;
+      document.getElementById("person-field").hidden = helper;
+      giverEl.disabled = helper;
+      giverEl.required = !helper;
+      for (const [id, el] of [["helper-to-field",helperToEl],["helper-from-field",helperFromEl]]) {
+        document.getElementById(id).hidden = !helper;
+        el.disabled = !helper;
+        el.required = helper;
+      }
+      const showOther = !helper && giverEl.value === "Other";
+      document.getElementById("other-field").hidden = !showOther;
+      otherEl.disabled = !showOther;
+      otherEl.required = showOther;
+      const showFrom = !helper && ["Meg", "Dar"].includes(giverEl.value);
+      const showStore = true;
+      document.getElementById("from-field").hidden = !showFrom;
+      document.getElementById("store-field").hidden = !showStore;
+      fromEl.disabled = !showFrom;
+      storeEl.disabled = !showStore;
+    }
+    giverEl.addEventListener("change", syncConditionalFields);
+    statusEl.addEventListener("change", syncConditionalFields);
+    document.querySelectorAll('input[name="source"]').forEach(el => el.addEventListener("change", syncConditionalFields));
+    syncConditionalFields();
+    const NOTES_KEY = STORAGE_KEY + "_notes";
+    const TASKS_KEY = STORAGE_KEY + "_tasks";
+    const workshopTasks = document.getElementById("workshop-tasks");
+    workshopTasks.value = localStorage.getItem(TASKS_KEY) || "";
+    workshopTasks.addEventListener("input", () => {
+      localStorage.setItem(TASKS_KEY, workshopTasks.value);
+      document.getElementById("notes-saved").textContent = "✓ Saved automatically.";
+    });
+    const workshopNotes = document.getElementById("workshop-notes");
+    workshopNotes.value = localStorage.getItem(NOTES_KEY) || "";
+    workshopNotes.addEventListener("input", () => {
+      localStorage.setItem(NOTES_KEY, workshopNotes.value);
+      document.getElementById("notes-saved").textContent = "✓ Notes saved automatically.";
+    });
+    function showWorkshopView(view) {
+      document.getElementById("tracker-view").hidden = view !== "gifts";
+      document.getElementById("notes-view").hidden = view !== "notes";
+      document.getElementById("pdf-view").hidden = view !== "pdf";
+      document.getElementById("love-view").hidden = view !== "love";
+      ["gifts", "notes", "love"].forEach(key => document.getElementById(key + "-tab").setAttribute("aria-pressed", String(key === view)));
+      document.body.classList.toggle("pdf-mode", view === "pdf");
+      if (view === "pdf") renderPDFList();
+    }
+    function showNotes(show) { showWorkshopView(show ? "notes" : "gifts"); }
+    function renderPDFList() {
+      const peopleOrder = ["megan", "dar", "matthew", "mom", "other"];
+      const rank = g => { const i = peopleOrder.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? peopleOrder.length : i; };
+      const name = g => g.giver === "Other" && g.otherName ? g.otherName : g.giver;
+      // Export every gift, including Ideas, independently of the active filters.
+      const rows = gifts.filter(g => g.status !== "santas-helper").sort((a,b) => rank(a)-rank(b) || recipientKey(a).localeCompare(recipientKey(b)) || getStageInfo(a.status).order-getStageInfo(b.status).order || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1));
+      document.getElementById("pdf-count").textContent = `Total Gifts: ${rows.length}`;
+      const tbody = document.getElementById("pdf-gift-rows");
+      tbody.replaceChildren();
+      let previous = null;
+      for (const gift of rows) {
+        const key = recipientKey(gift);
+        const row = tbody.insertRow();
+        if (key !== previous) row.classList.add("group-start");
+        row.insertCell().textContent = name(gift) || "";
+        row.insertCell().textContent = gift.name || "";
+        previous = key;
+      }
+      if (!rows.length) { const cell = tbody.insertRow().insertCell(); cell.colSpan = 2; cell.textContent = "No gifts added yet."; }
+      const helperRows = document.getElementById("pdf-helper-rows");
+      helperRows.replaceChildren();
+      for (const gift of gifts.filter(g => g.status === "santas-helper").sort((a,b) => String(a.helperTo || a.otherName || a.giver || "").localeCompare(String(b.helperTo || b.otherName || b.giver || "")))) {
+        const row = helperRows.insertRow();
+        row.insertCell().textContent = gift.name || "";
+        row.insertCell().textContent = gift.helperFrom || gift.from || "";
+        row.insertCell().textContent = gift.helperTo || name(gift) || "";
+      }
+      if (!helperRows.rows.length) { const cell = helperRows.insertRow().insertCell(); cell.colSpan = 3; cell.textContent = "No Santa’s Helper gifts."; }
+    }
+    document.getElementById("gifts-tab").addEventListener("click", () => showNotes(false));
+    document.getElementById("notes-tab").addEventListener("click", () => showNotes(true));
+    document.getElementById("love-tab").addEventListener("click", () => showWorkshopView("love"));
+    document.getElementById("pdf-print").addEventListener("click", () => { renderPDFList(); window.print(); });
+    const searchEl = document.getElementById("search-input");
+    const filterPersonEl = document.getElementById("filter-person");
+    const filterSourceEl = document.getElementById("filter-source");
+    const filterStageEl = document.getElementById("filter-stage");
+    const feedEl = document.getElementById("gift-feed");
+    let purchasedKpiActive = false;
+
+    function getStageInfo(status) {
+      const key = String(status || "").trim().toLowerCase();
+      return STAGES.find(s => s.key === (key === "shipped" ? "purchased" : key === "idea" ? "ideas" : key)) || STAGES.find(s => s.key === "not-purchased");
+    }
+
+    function normalizeStatus(status) {
+      return getStageInfo(status).key;
+    }
+
+    function syncPersonFilter() {
+      const prev = filterPersonEl.value;
+      const people = ["Meg", "Dar", "Matthew", "Mom", "Other"];
+
+      filterPersonEl.innerHTML =
+        `<option value="all">All People</option>` +
+        people.map(person => `<option value="${esc(person)}">${esc(person)}</option>`).join("");
+
+      if (people.some(p => p === prev)) {
+        filterPersonEl.value = prev;
+      } else {
+        filterPersonEl.value = "all";
+      }
+    }
+
+    // Keep numbering independent for each recipient and independent of filters.
+    const recipientKey = g => String(g.giver === "Other" ? "Other:" + (g.otherName || "") : g.giver || "").trim().toLowerCase();
+    function wrappedFor(g) {
+      return gifts.filter(item => item.status === "wrapped" && recipientKey(item) === recipientKey(g));
+    }
+    function giftNumber(g) {
+      const n = Number(g.wrapNumber);
+      return Number.isInteger(n) && n > 0 ? n : Infinity;
+    }
+    function normalizeWrapNumbers() {
+      const groups = new Map();
+      for (const g of gifts) {
+        if (g.status !== "wrapped") { delete g.wrapNumber; continue; }
+        const key = recipientKey(g);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(g);
+      }
+      for (const group of groups.values()) {
+        const used = new Set();
+        for (const g of group) {
+          const n = giftNumber(g);
+          if (n <= group.length && !used.has(n)) { g.wrapNumber = n; used.add(n); }
+          else delete g.wrapNumber;
+        }
+      }
+    }
+    function wrapNumberOptions(g) {
+      return `<option value="">Unnumbered</option>` + Array.from({length: wrappedFor(g).length}, (_, i) => {
+        const n = i + 1;
+        return `<option value="${n}" ${giftNumber(g) === n ? "selected" : ""}>${n}</option>`;
+      }).join("");
+    }
+    function changeWrapNumber(id, value) {
+      const g = gifts.find(item => String(item.id) === id && item.status === "wrapped");
+      if (!g) return;
+      if (value === "") { delete g.wrapNumber; save(); return; }
+      const n = Number(value);
+      if (!Number.isInteger(n) || n < 1 || n > wrappedFor(g).length) return;
+      const old = giftNumber(g);
+      const other = wrappedFor(g).find(item => item !== g && giftNumber(item) === n);
+      if (other) {
+        if (Number.isFinite(old)) other.wrapNumber = old;
+        else delete other.wrapNumber;
+      }
+      g.wrapNumber = n;
+      save();
+    }
+    feedEl.addEventListener("change", e => {
+      if (e.target.matches(".wrap-number-select")) changeWrapNumber(e.target.dataset.giftId, e.target.value);
+    });
+
+    function save() {
+      normalizeWrapNumbers();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(gifts));
+      syncPersonFilter();
+      render();
+    }
+
+    function esc(str) {
+      const div = document.createElement("div");
+      div.textContent = str ?? "";
+      return div.innerHTML;
+    }
+
+    function updateKPIs() {
+      const purchasedGifts = gifts.filter(g => getStageInfo(g.status).order > 0);
+      const purchased = purchasedGifts.length;
+      const notPurchased = gifts.filter(g => g.status === "not-purchased").length;
+      const delivered = gifts.filter(g => g.status === "delivered").length;
+      const wrapped = gifts.filter(g => g.status === "wrapped").length;
+
+      const wrappedForChristmas = purchasedGifts.filter(g => g.status === "wrapped").length;
+      const percent = purchased ? Math.round(wrappedForChristmas / purchased * 100) : 0;
+      document.getElementById("holiday-progress-label").textContent = `${wrappedForChristmas} of ${purchased} wrapped · ${percent}%`;
+      document.getElementById("holiday-progress-fill").style.width = `${percent}%`;
+      document.querySelector(".holiday-meter").setAttribute("aria-valuenow", percent);
+      document.getElementById("kpi-purchased").textContent = purchased;
+
+      document.getElementById("kpi-not-purchased").textContent = notPurchased;
+      document.getElementById("kpi-delivered").textContent = delivered;
+      document.getElementById("kpi-wrapped").textContent = wrapped;
+    }
+
+    function updateRecipientChart() {
+      const chartStages = STAGES.filter(stage => !["ideas", "santas-helper"].includes(stage.key));
+      const recipients = [
+        { label: "Meg", matches: ["meg", "megan"] },
+        { label: "Dar", matches: ["dar"] },
+        { label: "Matthew", matches: ["matthew"] },
+        { label: "Mom", matches: ["mom"] }
+      ];
+      const rows = recipients.map(person => ({
+        person: person.label,
+        counts: chartStages.map(stage => gifts.filter(g => person.matches.includes(String(g.giver || "").trim().toLowerCase()) && normalizeStatus(g.status) === stage.key).length)
+      }));
+      const max = Math.max(1, ...rows.map(row => row.counts.reduce((a,b) => a+b,0)));
+      document.getElementById("recipient-legend").innerHTML = chartStages.map(stage => `<span class="chart-${stage.key}"><i></i>${stage.label}</span>`).join("");
+      document.getElementById("recipient-bars").innerHTML = rows.map(row => {
+        const total = row.counts.reduce((a,b) => a+b,0);
+        const description = chartStages.map((stage,i) => `${stage.label}: ${row.counts[i]}`).join(", ");
+        return `<div class="recipient-row"><span>${row.person}</span><div class="recipient-track" role="img" aria-label="${row.person}: ${description}">${row.counts.map((n,i) => n ? `<div class="recipient-segment chart-${chartStages[i].key}" style="width:${n/max*100}%" title="${chartStages[i].label}: ${n}"></div>` : "").join("")}</div><span class="recipient-total">${total}</span></div>`;
+      }).join("");
+    }
+
+    function render() {
+      if (!document.getElementById("pdf-view").hidden) renderPDFList();
+      updateKPIs();
+      updateRecipientChart();
+      document.querySelectorAll('.kpi-card[data-stage]').forEach(card => {
+        card.setAttribute('aria-pressed', String(card.dataset.stage === 'all-purchased' ? purchasedKpiActive : !purchasedKpiActive && card.dataset.stage === filterStageEl.value));
+      });
+
+      const q = searchEl.value.trim().toLowerCase();
+      const personFilter = filterPersonEl.value;
+      const srcFilter = filterSourceEl.value;
+      const stageFilter = purchasedKpiActive ? "all-purchased" : filterStageEl.value;
+      document.getElementById("kpi-filter-message").hidden = !purchasedKpiActive;
+      const requiredOrder = stageFilter !== "all" && stageFilter !== "not-purchased"
+        ? getStageInfo(stageFilter).order
+        : null;
+
+      const list = gifts.filter(g => {
+        const currentOrder = getStageInfo(g.status).order;
+        const matchesText =
+          !q ||
+          g.name.toLowerCase().includes(q) ||
+          g.giver.toLowerCase().includes(q) ||
+          String(g.otherName || "").toLowerCase().includes(q) ||
+          (g.notes && g.notes.toLowerCase().includes(q)) ||
+          String(g.from || "").toLowerCase().includes(q) ||
+          String(g.storeName || "").toLowerCase().includes(q);
+        const matchesPerson = personFilter === "all" || g.giver.trim() === personFilter;
+        const matchesSource = srcFilter === "all" || g.source === srcFilter;
+
+        let matchesStage = stageFilter !== "all" || !["ideas", "santas-helper"].includes(g.status);
+        if (stageFilter === "all-purchased") {
+          matchesStage = currentOrder > 0;
+        } else if (stageFilter === "not-purchased") {
+          matchesStage = currentOrder === 0;
+        } else if (requiredOrder !== null) {
+          matchesStage = currentOrder === requiredOrder;
+        }
+
+        return matchesText && matchesPerson && matchesSource && matchesStage;
+      }).sort((a, b) => {
+        const stageDiff = getStageInfo(a.status).order - getStageInfo(b.status).order;
+        if (stageDiff !== 0) return stageDiff;
+        const peopleOrder = ["megan", "dar", "matthew", "mom", "other"];
+        const rank = person => {
+          const index = peopleOrder.indexOf(String(person || "").trim().toLowerCase());
+          return index === -1 ? peopleOrder.length : index;
+        };
+        const personDiff = rank(a.giver) - rank(b.giver) || recipientKey(a).localeCompare(recipientKey(b));
+        if (personDiff !== 0) return personDiff;
+        if (a.status === "wrapped" && b.status === "wrapped") {
+          const an = giftNumber(a), bn = giftNumber(b);
+          return an === bn ? 0 : an < bn ? -1 : 1;
+        }
+        return 0;
+      });
+
+      if (list.length === 0) {
+        feedEl.innerHTML = `<div class="empty">${gifts.length ? "No gifts match your filters. " : "Santa’s list is empty! Add your first Christmas gift to get started."}</div>`;
+        return;
+      }
+
+      feedEl.innerHTML = list.map(g => {
+        const currentStage = getStageInfo(g.status);
+        const isOnline = g.source === "online";
+        const sourceBadge = isOnline
+          ? `<span class="source-tag online"><svg class="icon"><use href="#i-globe"/></svg>Online</span>`
+          : `<span class="source-tag store"><svg class="icon"><use href="#i-store"/></svg>In Store</span>`;
+
+        const milestonePills = STAGES.filter(step => currentStage.key === "santas-helper" ? step.key === "santas-helper" : step.key !== "santas-helper").map((step, idx) => {
+          const isCurrent = currentStage.order === step.order;
+          const isDone = currentStage.key !== "santas-helper" && currentStage.order > step.order;
+          const stateClass = isCurrent ? `current stage-${step.key}` : isDone ? "done" : "";
+          const connector = idx > 0 ? `<span class="step-connector">→</span>` : "";
+          return `
+            ${connector}
+            <span class="step-pill ${stateClass}">
+              <svg class="icon" style="width:13px;height:13px"><use href="#${isDone ? "i-check" : step.icon}"/></svg>
+              <span>${step.label}</span>
+            </span>
+          `;
+        }).join("");
+
+        const dropdownOptions = STAGES.map(s => `
+          <option value="${s.key}" ${currentStage.key === s.key ? "selected" : ""}>${s.label}</option>
+        `).join("");
+
+        return `
+          <article class="gift-card gift-stage-${currentStage.key} ${currentStage.key === "wrapped" ? "is-wrapped" : ""}">
+            <div class="gift-header">
+              <div>
+                <div class="gift-title-row">
+                  <h3 class="gift-name">${esc(g.status === "santas-helper" ? (g.helperTo || g.otherName || g.giver) : g.giver === "Other" && g.otherName ? g.otherName : g.giver)}</h3>
+                  ${sourceBadge}
+
+                </div>
+                <div class="gift-meta">
+                  <strong>${esc(g.name)}</strong>
+                </div>
+                ${(g.helperFrom || g.from) ? `<div class="shipping-destination gift-from">From: ${esc(g.helperFrom || g.from)}</div>` : ""}
+                ${g.storeName ? `<div class="shipping-destination">Store: ${esc(g.storeName)}</div>` : ""}
+                ${g.notes ? `<div class="gift-notes">${esc(g.notes)}</div>` : ""}
+              </div>
+
+              <div class="gift-actions">
+              <button type="button" class="edit-btn" data-edit-id="${esc(String(g.id)).replace(/"/g, '&quot;')}" aria-label="Edit gift"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4z"/></svg>Edit</button>
+              <button
+                type="button"
+                class="del-btn"
+                title="Delete gift"
+                onclick="deleteGift('${g.id}')"
+              >
+                <svg class="icon"><use href="#i-trash"/></svg>
+              </button>
+              </div>
+            </div>
+
+            <div class="status-footer">
+              <div class="progress-track" aria-label="Sequential gift progress">
+                ${milestonePills}
+              </div>
+
+              <div class="status-select-wrap">
+                <span class="status-select-icon">
+                  <svg class="icon"><use href="#${currentStage.icon}"/></svg>
+                </span>
+                <select
+                  class="status-dropdown status-${currentStage.key}"
+                  aria-label="Change sequential status for ${esc(g.name)}"
+                  onchange="changeStatus('${g.id}', this.value)"
+                >
+                  ${dropdownOptions}
+                </select>
+                <span class="status-chevron">
+                  <svg class="icon"><use href="#i-chevron"/></svg>
+                </span>
+              </div>
+            </div>
+            ${currentStage.key === "wrapped" ? `<div class="wrap-number-row"><label class="wrap-number">Gift # <select class="wrap-number-select" data-gift-id="${esc(String(g.id)).replace(/"/g, '&quot;')}" aria-label="Wrapped gift number">${wrapNumberOptions(g)}</select></label></div>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    let editingId = null;
+    const cancelEdit = document.getElementById("cancel-edit");
+    function setEditMode(active) {
+      document.getElementById("entry-title").textContent = active ? "Edit Gift" : "Add to Santa’s List";
+      document.getElementById("entry-submit-label").textContent = active ? "Save Changes" : "Add Gift to the List";
+      cancelEdit.hidden = !active;
+    }
+    function resetEntry() {
+      editingId = null;
+      form.reset();
+      syncConditionalFields();
+      setEditMode(false);
+    }
+    cancelEdit.addEventListener("click", resetEntry);
+    feedEl.addEventListener("click", e => {
+      const button = e.target.closest("[data-edit-id]");
+      if (!button) return;
+      const g = gifts.find(item => String(item.id) === button.dataset.editId);
+      if (!g) return;
+      openGiftEditor(g);
+    });
+    function setHelperSelection(select, value) {
+      if (value && !Array.from(select.options).some(option => option.value === value)) {
+        select.add(new Option(value, value));
+      }
+      select.value = value;
+    }
+    function openGiftEditor(g, stageOverride) {
+      editingId = String(g.id);
+      giverEl.value = g.giver;
+      setHelperSelection(helperToEl, g.helperTo || (g.giver === "Other" ? g.otherName : g.giver) || "");
+      setHelperSelection(helperFromEl, g.helperFrom || g.from || "");
+      otherEl.value = g.otherName || "";
+      nameEl.value = g.name;
+      document.querySelectorAll('input[name="source"]').forEach(el => el.checked = el.value === (g.source === "store" ? "store" : "online"));
+      fromEl.value = g.from || "";
+      storeEl.value = g.storeName || "";
+      statusEl.value = stageOverride || normalizeStatus(g.status);
+      notesEl.value = g.notes || "";
+      syncConditionalFields();
+      setEditMode(true);
+      form.scrollIntoView({block:"nearest", behavior:"auto"});
+      nameEl.focus({preventScroll:true});
+    }
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const chosenSource = document.querySelector('input[name="source"]:checked')?.value || "online";
+      const helper = false;
+      if (helper && (!helperToEl.value.trim() || !helperFromEl.value.trim())) { alert("Enter who the gift is for and from."); return; }
+      const details = {
+        name: nameEl.value.trim(),
+        giver: helper ? "Other" : giverEl.value.trim(),
+        otherName: helper ? helperToEl.value.trim() : giverEl.value === "Other" ? otherEl.value.trim() : "",
+        helperTo: helper ? helperToEl.value.trim() : "",
+        helperFrom: helper ? helperFromEl.value.trim() : "",
+        source: chosenSource,
+        from: helper ? helperFromEl.value.trim() : ["Meg", "Dar"].includes(giverEl.value) ? fromEl.value.trim() : "",
+        storeName: storeEl.value.trim(),
+        status: normalizeStatus(statusEl.value),
+        notes: notesEl.value.trim()
+      };
+      if (editingId !== null) {
+        const previous = gifts.find(g => String(g.id) === editingId);
+        if (!previous) { resetEntry(); return; }
+        const moved = previous.status === "wrapped" && (details.status !== "wrapped" || recipientKey(previous) !== recipientKey(details));
+        if (moved) { compactAfterRemoval(previous); delete previous.wrapNumber; }
+        Object.assign(previous, details);
+      } else {
+        gifts.unshift({id: Date.now().toString(), ...details});
+      }
+      resetEntry();
+      save();
+      nameEl.focus();
+    });
+
+    window.changeStatus = function(id, newStatus) {
+      const validStatus = normalizeStatus(newStatus);
+      const previous = gifts.find(g => g.id === id);
+      if (previous && validStatus !== previous.status && (validStatus === "santas-helper" || previous.status === "santas-helper")) {
+        render();
+        openGiftEditor(previous, validStatus);
+        return;
+      }
+      if (previous && previous.status === "wrapped" && validStatus !== "wrapped") compactAfterRemoval(previous);
+      gifts = gifts.map(g => (g.id === id ? { ...g, status: validStatus } : g));
+      save();
+    };
+
+    function compactAfterRemoval(g) {
+      const removed = giftNumber(g);
+      if (!Number.isFinite(removed)) return;
+      for (const other of wrappedFor(g)) {
+        const n = giftNumber(other);
+        if (other !== g && Number.isFinite(n) && n > removed) other.wrapNumber = n - 1;
+      }
+    }
+    window.deleteGift = function(id) {
+      if (!confirm("Remove this gift from your dashboard?")) return;
+      const removed = gifts.find(g => g.id === id);
+      if (removed?.status === "wrapped") compactAfterRemoval(removed);
+      gifts = gifts.filter(g => g.id !== id);
+      if (editingId === String(id)) resetEntry();
+      save();
+    };
+
+    searchEl.addEventListener("input", render);
+    filterPersonEl.addEventListener("change", render);
+    filterSourceEl.addEventListener("change", render);
+    filterStageEl.addEventListener("change", () => { purchasedKpiActive = false; render(); });
+    document.querySelectorAll('.kpi-card[data-stage]').forEach(card => {
+      const toggleStage = () => {
+        const stage = card.dataset.stage;
+        const clearing = stage === 'all-purchased' ? purchasedKpiActive : !purchasedKpiActive && filterStageEl.value === stage;
+        purchasedKpiActive = !clearing && stage === 'all-purchased';
+        filterStageEl.value = clearing || purchasedKpiActive ? 'all' : stage;
+        render();
+        if (!clearing) document.querySelector('.filter-bar').scrollIntoView({block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      };
+      card.addEventListener('click', toggleStage);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggleStage();
+        }
+      });
+    });
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ gifts, notes: workshopNotes.value, tasks: workshopTasks.value }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `holiday-gift-dashboard-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFile = document.getElementById("import-file");
+    document.getElementById("import-btn").addEventListener("click", () => importFile.click());
+    importFile.addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const importedGifts = Array.isArray(data) ? data : data?.gifts;
+          if (Array.isArray(importedGifts)) {
+            resetEntry();
+            gifts = importedGifts.map(item => ({
+              ...item,
+              giver: item.giver === "M" ? "Meg" : item.giver === "D" ? "Dar" : item.giver,
+              status: normalizeStatus(item.status),
+              destination: item.destination || "Our House"
+            }));
+            if (!Array.isArray(data) && typeof data.notes === "string") {
+              workshopNotes.value = data.notes;
+              localStorage.setItem(NOTES_KEY, data.notes);
+            }
+            if (!Array.isArray(data) && typeof data.tasks === "string") {
+              workshopTasks.value = data.tasks;
+              localStorage.setItem(TASKS_KEY, data.tasks);
+            }
+            save();
+          } else {
+            alert("Invalid backup format.");
+          }
+        } catch {
+          alert("Could not read backup file.");
+        }
+      };
+      reader.readAsText(file);
+      importFile.value = "";
+    });
+
+    normalizeWrapNumbers();
+    syncPersonFilter();
+    render();
+  </script>
+</body>
+</html>
