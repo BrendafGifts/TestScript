@@ -1303,7 +1303,21 @@
       if (!rows.length) { const cell = tbody.insertRow().insertCell(); cell.colSpan = 2; cell.textContent = "No gifts added yet."; }
       const helperRows = document.getElementById("pdf-helper-rows");
       helperRows.replaceChildren();
-      for (const gift of gifts.filter(g => g.status === "santas-helper").sort((a,b) => String(a.helperTo || a.otherName || a.giver || "").localeCompare(String(b.helperTo || b.otherName || b.giver || "")))) {
+      const helperOrder = ["mom", "grammy", "matthew", "meg", "dar", "other"];
+      const helperKey = value => {
+        const key = String(value || "").trim().toLowerCase();
+        return key === "grandma" ? "grammy" : key;
+      };
+      const helperRank = value => {
+        const index = helperOrder.indexOf(helperKey(value));
+        return index < 0 ? helperOrder.length : index;
+      };
+      const compareHelperPeople = (a, b) => helperRank(a) - helperRank(b) || helperKey(a).localeCompare(helperKey(b));
+      const helperFrom = g => g.helperFrom || g.from || "";
+      const helperFor = g => g.helperTo || name(g) || "";
+      for (const gift of gifts.filter(g => g.status === "santas-helper").sort((a,b) =>
+        compareHelperPeople(helperFrom(a), helperFrom(b)) ||
+        compareHelperPeople(helperFor(a), helperFor(b)))) {
         const row = helperRows.insertRow();
         row.insertCell().textContent = gift.name || "";
         row.insertCell().textContent = gift.helperFrom || gift.from || "";
