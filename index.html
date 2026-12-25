@@ -841,10 +841,12 @@
     .pdf-helper-heading{font-size:15px;margin:18px 0 6px;color:#222;break-after:avoid}
     .pdf-helper-table th:first-child{width:30%}
     .pdf-rank-table th:first-child{width:12%}
-    .pdf-rank-table th:nth-child(2){width:24%}
-    .pdf-rank-table th:last-child{width:15%}
+    .pdf-rank-table th:nth-child(2){width:15%}
+    .pdf-rank-table th:nth-child(3){width:24%}
+    .workshop-tabs{flex-direction:column;align-items:flex-start}
+    .workshop-tabs-row{display:flex;gap:10px;flex-wrap:nowrap;align-items:stretch;max-width:100%}
     #rank-pdf-tab{padding-inline:12px}
-    @media(max-width:560px){.workshop-tabs{flex-wrap:wrap}.workshop-tabs button{flex:1 1 auto}#rank-pdf-tab{padding-inline:7px}}
+    @media(max-width:560px){.workshop-tabs-row{gap:5px}.workshop-tabs-row button{flex:0 1 auto}#rank-pdf-tab{padding-inline:7px}}
 
     #kpi-filter-message{color:#fff8e8;font-size:.85rem;font-weight:700;margin:0 0 9px}
 
@@ -961,11 +963,13 @@
     </header>
 
     <nav class="workshop-tabs" aria-label="Workshop views">
-      <button type="button" id="gifts-tab" aria-pressed="true">🎁 Gift Tracker</button>
-      <button type="button" id="notes-tab" aria-pressed="false">📝 Notes</button>
-      <button type="button" id="pdf-tab" aria-pressed="false">📄 Export PDF</button>
+      <div class="workshop-tabs-row">
+        <button type="button" id="gifts-tab" aria-pressed="true">🎁 Gift Tracker</button>
+        <button type="button" id="notes-tab" aria-pressed="false">📝 Notes</button>
+        <button type="button" id="pdf-tab" aria-pressed="false">📄 Export PDF</button>
+        <button type="button" id="love-tab" aria-pressed="false" aria-label="Christmas heart"><span class="christmas-heart" aria-hidden="true">♥</span></button>
+      </div>
       <button type="button" id="rank-pdf-tab" aria-pressed="false">🎁 Wrapped PDF</button>
-      <button type="button" id="love-tab" aria-pressed="false" aria-label="Christmas heart"><span class="christmas-heart" aria-hidden="true">♥</span></button>
     </nav>
     <section id="tracker-view">
     <section class="holiday-progress" aria-label="Christmas gift wrapping progress"><div class="holiday-progress-head"><span>🎁 Ready for Christmas</span><span id="holiday-progress-label">0 of 0 wrapped · 0%</span></div><div class="holiday-meter" role="progressbar" aria-label="Gifts wrapped" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="holiday-progress-fill"></span></div></section>
@@ -1183,7 +1187,7 @@
       </div>
       <div id="rank-pdf-content" hidden>
         <p class="pdf-count" id="rank-pdf-count"></p>
-        <table class="pdf-table pdf-rank-table"><thead><tr><th scope="col">Rank #</th><th scope="col">For</th><th scope="col">Gift Name</th><th scope="col">Gift #</th></tr></thead><tbody id="pdf-rank-rows"></tbody></table>
+        <table class="pdf-table pdf-rank-table"><thead><tr><th scope="col">Rank</th><th scope="col">Gift #</th><th scope="col">For</th><th scope="col">Gift</th></tr></thead><tbody id="pdf-rank-rows"></tbody></table>
       </div>
     </section>
     <section id="love-view" hidden aria-label="Christmas surprise">
@@ -1370,7 +1374,7 @@
       body.replaceChildren();
       for (const g of rows) {
         const row = body.insertRow();
-        const values = [Number.isFinite(giftNumber(g,"rankNumber")) ? giftNumber(g,"rankNumber") : "", g.giver === "Other" && g.otherName ? g.otherName : g.giver, g.name, Number.isFinite(giftNumber(g)) ? giftNumber(g) : ""];
+        const values = [Number.isFinite(giftNumber(g,"rankNumber")) ? giftNumber(g,"rankNumber") : "", Number.isFinite(giftNumber(g)) ? giftNumber(g) : "", g.giver === "Other" && g.otherName ? g.otherName : g.giver, g.name];
         for (const value of values) row.insertCell().textContent = value ?? "";
       }
       if (!rows.length) { const cell = body.insertRow().insertCell(); cell.colSpan = 4; cell.textContent = "No wrapped gifts."; }
