@@ -760,7 +760,7 @@
     .edit-btn{color:var(--pine);padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-soft);font-weight:700;font-size:.76rem;display:inline-flex;align-items:center;gap:4px}
     .edit-btn:hover{background:var(--pine-soft)}
     .edit-btn:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
-    .wrap-number-row{display:flex;justify-content:flex-end;margin-top:8px}
+    .wrap-number-row{display:flex;justify-content:flex-end;margin-top:8px;gap:6px;flex-wrap:wrap}
     .wrap-number{font-size:.70rem;padding:2px 5px;gap:4px;border-radius:7px}
     .wrap-number select{font-size:.72rem;min-width:42px;padding:2px 4px;border-radius:5px}
     #cancel-edit{justify-content:center;width:100%}
@@ -840,6 +840,12 @@
     .gift-card.gift-stage-santas-helper{border-left-color:#25836c}
     .pdf-helper-heading{font-size:15px;margin:18px 0 6px;color:#222;break-after:avoid}
     .pdf-helper-table th:first-child{width:30%}
+    .pdf-rank-table th:first-child{width:12%}
+    .pdf-rank-table th:nth-child(2){width:24%}
+    .pdf-rank-table th:last-child{width:15%}
+    #rank-pdf-tab{padding-inline:12px}
+    @media(max-width:560px){.workshop-tabs{flex-wrap:wrap}.workshop-tabs button{flex:1 1 auto}#rank-pdf-tab{padding-inline:7px}}
+
     #kpi-filter-message{color:#fff8e8;font-size:.85rem;font-weight:700;margin:0 0 9px}
 
   </style>
@@ -958,6 +964,7 @@
       <button type="button" id="gifts-tab" aria-pressed="true">🎁 Gift Tracker</button>
       <button type="button" id="notes-tab" aria-pressed="false">📝 Notes</button>
       <button type="button" id="pdf-tab" aria-pressed="false">📄 Export PDF</button>
+      <button type="button" id="rank-pdf-tab" aria-pressed="false">🎁 Wrapped PDF</button>
       <button type="button" id="love-tab" aria-pressed="false" aria-label="Christmas heart"><span class="christmas-heart" aria-hidden="true">♥</span></button>
     </nav>
     <section id="tracker-view">
@@ -1165,11 +1172,19 @@
       <p id="notes-saved" role="status" aria-live="polite"></p>
     </section>
     <section id="pdf-view" hidden aria-label="Condensed gift list">
-      <div class="pdf-tools"><h2>Christmas Gift List</h2><button type="button" id="pdf-print">Print / Save as PDF</button></div>
+      <div class="pdf-tools"><h2 id="pdf-title">Christmas Gift List</h2><button type="button" id="pdf-print">Print / Save as PDF</button></div>
+      <div id="regular-pdf-content">
       <p class="pdf-count" id="pdf-count" aria-live="polite">Total Gifts: 0</p>
       <table class="pdf-table"><thead><tr><th scope="col">Person</th><th scope="col">Gift Name</th></tr></thead><tbody id="pdf-gift-rows"></tbody></table>
+      <h3 class="pdf-helper-heading">Ideas</h3>
+      <table class="pdf-table"><thead><tr><th scope="col">Person</th><th scope="col">Gift Name</th></tr></thead><tbody id="pdf-idea-rows"></tbody></table>
       <h3 class="pdf-helper-heading">Santa’s Helper Gifts</h3>
       <table class="pdf-table pdf-helper-table"><thead><tr><th scope="col">Gift Name</th><th scope="col">From</th><th scope="col">For</th></tr></thead><tbody id="pdf-helper-rows"></tbody></table>
+      </div>
+      <div id="rank-pdf-content" hidden>
+        <p class="pdf-count" id="rank-pdf-count"></p>
+        <table class="pdf-table pdf-rank-table"><thead><tr><th scope="col">Rank #</th><th scope="col">For</th><th scope="col">Gift Name</th><th scope="col">Gift #</th></tr></thead><tbody id="pdf-rank-rows"></tbody></table>
+      </div>
     </section>
     <section id="love-view" hidden aria-label="Christmas surprise">
       <div class="love-stars" aria-hidden="true">✦ ❄ ✦</div>
@@ -1272,14 +1287,20 @@
       localStorage.setItem(NOTES_KEY, workshopNotes.value);
       document.getElementById("notes-saved").textContent = "✓ Notes saved automatically.";
     });
+    let rankPDFActive = false;
     function showWorkshopView(view) {
+      rankPDFActive = view === "rank-pdf";
+      const isPDF = view === "pdf" || rankPDFActive;
       document.getElementById("tracker-view").hidden = view !== "gifts";
       document.getElementById("notes-view").hidden = view !== "notes";
-      document.getElementById("pdf-view").hidden = view !== "pdf";
+      document.getElementById("pdf-view").hidden = !isPDF;
+      document.getElementById("regular-pdf-content").hidden = rankPDFActive;
+      document.getElementById("rank-pdf-content").hidden = !rankPDFActive;
+      document.getElementById("pdf-title").textContent = rankPDFActive ? "Wrapped Gifts by Rank" : "Christmas Gift List";
       document.getElementById("love-view").hidden = view !== "love";
-      ["gifts", "notes", "pdf", "love"].forEach(key => document.getElementById(key + "-tab").setAttribute("aria-pressed", String(key === view)));
-      document.body.classList.toggle("pdf-mode", view === "pdf");
-      if (view === "pdf") renderPDFList();
+      ["gifts", "notes", "pdf", "rank-pdf", "love"].forEach(key => document.getElementById(key + "-tab").setAttribute("aria-pressed", String(key === view)));
+      document.body.classList.toggle("pdf-mode", isPDF);
+      if (isPDF) renderPDFList();
     }
     function showNotes(show) { showWorkshopView(show ? "notes" : "gifts"); }
     function renderPDFList() {
@@ -1287,8 +1308,19 @@
       const rank = g => { const i = peopleOrder.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? peopleOrder.length : i; };
       const name = g => g.giver === "Other" && g.otherName ? g.otherName : g.giver;
       // Export every gift, including Ideas, independently of the active filters.
-      const rows = gifts.filter(g => g.status !== "santas-helper").sort((a,b) => rank(a)-rank(b) || recipientKey(a).localeCompare(recipientKey(b)) || getStageInfo(a.status).order-getStageInfo(b.status).order || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1));
-      document.getElementById("pdf-count").textContent = `Total Gifts: ${rows.length}`;
+      if (rankPDFActive) { renderRankPDF(); return; }
+      const allRows = gifts.filter(g => g.status !== "santas-helper").sort((a,b) => rank(a)-rank(b) || recipientKey(a).localeCompare(recipientKey(b)) || getStageInfo(a.status).order-getStageInfo(b.status).order || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1));
+      const rows = allRows.filter(g => g.status !== "ideas");
+      const ideas = allRows.filter(g => g.status === "ideas");
+      document.getElementById("pdf-count").textContent = `Total Gifts: ${allRows.length}`;
+      const ideaBody = document.getElementById("pdf-idea-rows");
+      ideaBody.replaceChildren();
+      for (const gift of ideas) {
+        const row = ideaBody.insertRow();
+        row.insertCell().textContent = name(gift) || "";
+        row.insertCell().textContent = gift.name || "";
+      }
+      if (!ideas.length) { const cell = ideaBody.insertRow().insertCell(); cell.colSpan = 2; cell.textContent = "No ideas."; }
       const tbody = document.getElementById("pdf-gift-rows");
       tbody.replaceChildren();
       let previous = null;
@@ -1325,6 +1357,25 @@
       }
       if (!helperRows.rows.length) { const cell = helperRows.insertRow().insertCell(); cell.colSpan = 3; cell.textContent = "No Santa’s Helper gifts."; }
     }
+    function renderRankPDF() {
+      const rows = gifts.filter(g => g.status === "wrapped").sort((a,b) => {
+        const an = giftNumber(a, "rankNumber"), bn = giftNumber(b, "rankNumber");
+        if (an !== bn) return an < bn ? -1 : 1;
+        const order = ["mom", "grammy", "matthew", "other", "meg", "dar"];
+        const personRank = g => { const i = order.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? order.length : i; };
+        return personRank(a)-personRank(b) || recipientKey(a).localeCompare(recipientKey(b)) || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1);
+      });
+      document.getElementById("rank-pdf-count").textContent = `Total Wrapped Gifts: ${rows.length}`;
+      const body = document.getElementById("pdf-rank-rows");
+      body.replaceChildren();
+      for (const g of rows) {
+        const row = body.insertRow();
+        const values = [Number.isFinite(giftNumber(g,"rankNumber")) ? giftNumber(g,"rankNumber") : "", g.giver === "Other" && g.otherName ? g.otherName : g.giver, g.name, Number.isFinite(giftNumber(g)) ? giftNumber(g) : ""];
+        for (const value of values) row.insertCell().textContent = value ?? "";
+      }
+      if (!rows.length) { const cell = body.insertRow().insertCell(); cell.colSpan = 4; cell.textContent = "No wrapped gifts."; }
+    }
+    document.getElementById("rank-pdf-tab").addEventListener("click", () => showWorkshopView("rank-pdf"));
     document.getElementById("gifts-tab").addEventListener("click", () => showNotes(false));
     document.getElementById("notes-tab").addEventListener("click", () => showNotes(true));
     document.getElementById("pdf-tab").addEventListener("click", () => showWorkshopView("pdf"));
@@ -1367,50 +1418,51 @@
     function wrappedFor(g) {
       return gifts.filter(item => item.status === "wrapped" && recipientKey(item) === recipientKey(g));
     }
-    function giftNumber(g) {
-      const n = Number(g.wrapNumber);
-      return Number.isInteger(n) && n > 0 ? n : Infinity;
+    const NUMBER_OPTIONS = [1,2,2.5,4,5,6,7,7.5,9,10,10.5,12,12.5,14,15,16,17,17.5,19,20,21,22,22.5,24,25,27,27.5,29,29.5,31,32];
+    function giftNumber(g, field = "wrapNumber") {
+      const n = Number(g[field]);
+      return NUMBER_OPTIONS.includes(n) ? n : Infinity;
     }
     function normalizeWrapNumbers() {
       const groups = new Map();
       for (const g of gifts) {
-        if (g.status !== "wrapped") { delete g.wrapNumber; continue; }
+        if (g.status !== "wrapped") { delete g.wrapNumber; delete g.rankNumber; continue; }
         const key = recipientKey(g);
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(g);
       }
       for (const group of groups.values()) {
-        const used = new Set();
-        for (const g of group) {
-          const n = giftNumber(g);
-          if (n <= group.length && !used.has(n)) { g.wrapNumber = n; used.add(n); }
-          else delete g.wrapNumber;
+        for (const field of ["wrapNumber", "rankNumber"]) {
+          const used = new Set();
+          for (const g of group) {
+            const n = giftNumber(g, field);
+            if (Number.isFinite(n) && !used.has(n)) { g[field] = n; used.add(n); }
+            else delete g[field];
+          }
         }
       }
     }
-    function wrapNumberOptions(g) {
-      return `<option value="">Unnumbered</option>` + Array.from({length: wrappedFor(g).length}, (_, i) => {
-        const n = i + 1;
-        return `<option value="${n}" ${giftNumber(g) === n ? "selected" : ""}>${n}</option>`;
-      }).join("");
+    function wrapNumberOptions(g, field = "wrapNumber") {
+      return `<option value="">Unnumbered</option>` + NUMBER_OPTIONS.map(n => `<option value="${n}" ${giftNumber(g,field) === n ? "selected" : ""}>${n}</option>`).join("");
     }
-    function changeWrapNumber(id, value) {
+    function changeWrapNumber(id, value, field = "wrapNumber") {
       const g = gifts.find(item => String(item.id) === id && item.status === "wrapped");
       if (!g) return;
-      if (value === "") { delete g.wrapNumber; save(); return; }
+      if (value === "") { delete g[field]; save(); return; }
       const n = Number(value);
-      if (!Number.isInteger(n) || n < 1 || n > wrappedFor(g).length) return;
-      const old = giftNumber(g);
-      const other = wrappedFor(g).find(item => item !== g && giftNumber(item) === n);
+      if (!NUMBER_OPTIONS.includes(n)) return;
+      const old = giftNumber(g,field);
+      const other = wrappedFor(g).find(item => item !== g && giftNumber(item,field) === n);
       if (other) {
-        if (Number.isFinite(old)) other.wrapNumber = old;
-        else delete other.wrapNumber;
+        if (Number.isFinite(old)) other[field] = old;
+        else delete other[field];
       }
-      g.wrapNumber = n;
+      g[field] = n;
       save();
     }
     feedEl.addEventListener("change", e => {
       if (e.target.matches(".wrap-number-select")) changeWrapNumber(e.target.dataset.giftId, e.target.value);
+      if (e.target.matches(".rank-number-select")) changeWrapNumber(e.target.dataset.giftId, e.target.value, "rankNumber");
     });
 
     function save() {
@@ -1600,7 +1652,7 @@
                 </span>
               </div>
             </div>
-            ${currentStage.key === "wrapped" ? `<div class="wrap-number-row"><label class="wrap-number">Gift # <select class="wrap-number-select" data-gift-id="${esc(String(g.id)).replace(/"/g, '&quot;')}" aria-label="Wrapped gift number">${wrapNumberOptions(g)}</select></label></div>` : ""}
+            ${currentStage.key === "wrapped" ? `<div class="wrap-number-row"><label class="wrap-number">Gift # <select class="wrap-number-select" data-gift-id="${esc(String(g.id)).replace(/"/g, '&quot;')}" aria-label="Wrapped gift number">${wrapNumberOptions(g)}</select></label><label class="wrap-number">Rank # <select class="rank-number-select" data-gift-id="${esc(String(g.id)).replace(/"/g, '&quot;')}" aria-label="Wrapped gift rank">${wrapNumberOptions(g,"rankNumber")}</select></label></div>` : ""}
           </article>
         `;
       }).join("");
@@ -1673,7 +1725,7 @@
         const previous = gifts.find(g => String(g.id) === editingId);
         if (!previous) { resetEntry(); return; }
         const moved = previous.status === "wrapped" && (details.status !== "wrapped" || recipientKey(previous) !== recipientKey(details));
-        if (moved) { compactAfterRemoval(previous); delete previous.wrapNumber; }
+        if (moved) { delete previous.wrapNumber; delete previous.rankNumber; }
         Object.assign(previous, details);
       } else {
         gifts.unshift({id: Date.now().toString(), ...details});
@@ -1691,23 +1743,15 @@
         openGiftEditor(previous, validStatus);
         return;
       }
-      if (previous && previous.status === "wrapped" && validStatus !== "wrapped") compactAfterRemoval(previous);
+
       gifts = gifts.map(g => (g.id === id ? { ...g, status: validStatus } : g));
       save();
     };
 
-    function compactAfterRemoval(g) {
-      const removed = giftNumber(g);
-      if (!Number.isFinite(removed)) return;
-      for (const other of wrappedFor(g)) {
-        const n = giftNumber(other);
-        if (other !== g && Number.isFinite(n) && n > removed) other.wrapNumber = n - 1;
-      }
-    }
     window.deleteGift = function(id) {
       if (!confirm("Remove this gift from your dashboard?")) return;
       const removed = gifts.find(g => g.id === id);
-      if (removed?.status === "wrapped") compactAfterRemoval(removed);
+
       gifts = gifts.filter(g => g.id !== id);
       if (editingId === String(id)) resetEntry();
       save();
