@@ -1300,7 +1300,7 @@
       document.getElementById("pdf-view").hidden = !isPDF;
       document.getElementById("regular-pdf-content").hidden = rankPDFActive;
       document.getElementById("rank-pdf-content").hidden = !rankPDFActive;
-      document.getElementById("pdf-title").textContent = rankPDFActive ? "Wrapped Gifts by Rank" : "Christmas Gift List";
+      document.getElementById("pdf-title").textContent = rankPDFActive ? "Wrapped Gifts by Person and Rank" : "Christmas Gift List";
       document.getElementById("love-view").hidden = view !== "love";
       ["gifts", "notes", "pdf", "rank-pdf", "love"].forEach(key => document.getElementById(key + "-tab").setAttribute("aria-pressed", String(key === view)));
       document.body.classList.toggle("pdf-mode", isPDF);
@@ -1364,10 +1364,9 @@
     function renderRankPDF() {
       const rows = gifts.filter(g => g.status === "wrapped").sort((a,b) => {
         const an = giftNumber(a, "rankNumber"), bn = giftNumber(b, "rankNumber");
-        if (an !== bn) return an < bn ? -1 : 1;
         const order = ["mom", "grammy", "matthew", "other", "meg", "dar"];
         const personRank = g => { const i = order.indexOf(String(g.giver || "").toLowerCase()); return i < 0 ? order.length : i; };
-        return personRank(a)-personRank(b) || recipientKey(a).localeCompare(recipientKey(b)) || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1);
+        return personRank(a)-personRank(b) || recipientKey(a).localeCompare(recipientKey(b)) || (an === bn ? 0 : an < bn ? -1 : 1) || (giftNumber(a) === giftNumber(b) ? 0 : giftNumber(a) < giftNumber(b) ? -1 : 1);
       });
       document.getElementById("rank-pdf-count").textContent = `Total Wrapped Gifts: ${rows.length}`;
       const body = document.getElementById("pdf-rank-rows");
